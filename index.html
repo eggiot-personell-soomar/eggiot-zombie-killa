@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>EGGPOCALYPSE — Domains & Loadout</title>
+<style>
+:root {
+  --accent-gold: #d4a84f;
+  --accent-crimson: #c0392b;
+  --accent-azure: #2980b9;
+  --accent-violet: #8e44ad;
+  --bg-dark: #050509;
+  --panel-dark: #0b0b10;
+  --panel-mid: #15151c;
+  --text-main: #f5f5f5;
+  --text-muted: #aaaaaa;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg-dark);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text-main);
+  overflow: hidden;
+}
+
+/* Main menu */
+#mainMenu {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at top, #3b1b3f, #050509);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+    align-items: center;
+  z-index: 999;
+}
+
+#logo {
+  font-size: 64px;
+  letter-spacing: 4px;
+  text-shadow: 0 0 12px #ff4b9b, 0 0 24px #ff4b9b;
+  animation: pulse 2.4s infinite ease-in-out;
+}
+
+#subtitle {
+  margin-top: 10px;
+  font-size: 18px;
+  opacity: 0.8;
+}
+
+#playBtn, #achievementsBtnLobby {
+  margin-top: 20px;
+  font-size: 20px;
+  padding: 10px 32px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-gold);
+  background: linear-gradient(90deg, #ff4b9b, #ffb347);
+  color: #111;
+  cursor: pointer;
+  box-shadow: 0 0 16px rgba(255,75,155,0.7);
+}
+#playBtn:hover, #achievementsBtnLobby:hover { filter: brightness(1.1); }
+
+@keyframes pulse {
+  0% { transform: scale(1); text-shadow: 0 0 12px #ff4b9b, 0 0 24px #ff4b9b; }
+  50% { transform: scale(1.05); text-shadow: 0 0 24px #ffb347, 0 0 40px #ffb347; }
+  100% { transform: scale(1); text-shadow: 0 0 12px #ff4b9b, 0 0 24px #ff4b9b; }
+}
+
+/* Core UI */
+#ui {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  background: rgba(5,5,10,0.9);
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--accent-gold);
+  z-index: 10;
+  font-size: 12px;
+  width: 230px;
+}
+
+#ui h3 {
+  margin: 0 0 6px 0;
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: var(--accent-gold);
+}
+
+label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+#startBtn, #openLoadoutBtn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 0;
+  border-radius: 4px;
+  border: 1px solid var(--accent-gold);
+  background: #111118;
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 12px;
+}
+#openLoadoutBtn {
+  border-color: var(--accent-violet);
+}
+#startBtn:hover, #openLoadoutBtn:hover {
+  background: #181822;
+}
+
+#score, #levelDisplay, #weaponDisplay {
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+#xpBarContainer {
+  margin-top: 4px;
+  width: 100%;
+  height: 8px;
+  background: #222;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #555;
+}
+#xpBar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #4caf50, #cddc39);
+}
+
+/* Canvas */
+#gameCanvas { display: block; }
+
+/* Loadout panel */
+#loadoutPanel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 360px;
+  height: 100%;
+  background: linear-gradient(180deg, #050509, #0b0b10);
+  border-left: 1px solid var(--accent-gold);
+  box-shadow: -8px 0 24px rgba(0,0,0,0.8);
+  transform: translateX(100%);
+  transition: transform 0.3s ease-out;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+}
+
+#loadoutPanel.open {
+  transform: translateX(0);
+}
+
+#loadoutHeader {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--accent-gold);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#loadoutTitle {
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+#closeLoadoutBtn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 16px;
+}
+
+#loadoutBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px 16px 12px;
+}
+
+.weapon-card {
+  background: var(--panel-mid);
+  border-radius: 6px;
+  border: 1px solid #333;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  position: relative;
+}
+
+.weapon-card.unlocked {
+  border-color: var(--accent-gold);
+}
+
+.weapon-card.locked {
+  opacity: 0.4;
+}
+
+.weapon-tier {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent-gold);
+}
+
+.weapon-name {
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.weapon-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.weapon-stats {
+  font-size: 10px;
+  color: #888;
+  margin-top: 4px;
+}
+
+.weapon-buttons {
+  margin-top: 6px;
+  display: flex;
+  gap: 6px;
+}
+
+.weapon-buttons button {
+  flex: 1;
+  padding: 4px 0;
+  border-radius: 4px;
+  border: 1px solid var(--accent-gold);
+  background: #111118;
+  color: var(--text-main);
+  font-size: 11px;
+  cursor: pointer;
+}
+.weapon-buttons button.preview {
+  border-color: var(--accent-azure);
+}
+.weapon-buttons button.equip {
+  border-color: var(--accent-violet);
+}
+.weapon-buttons button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.weapon-accent {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 4px;
+  height: 100%;
+  border-radius: 0 6px 6px 0;
+}
+
+/* Achievements panel */
+#achievementsPanel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 360px;
+  height: 100%;
+  background: linear-gradient(180deg, #050509, #0b0b10);
+  border-right: 1px solid var(--accent-gold);
+  box-shadow: 8px 0 24px rgba(0,0,0,0.8);
+  transform: translateX(-100%);
+  transition: transform 0.3s ease-out;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+}
+
+#achievementsPanel.open {
+  transform: translateX(0);
+}
+
+#achievementsHeader {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--accent-gold);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#achievementsTitle {
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+#closeAchievementsBtn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 16px;
+}
+
+#achievementsBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px 16px 12px;
+}
+
+.achievement-card {
+  background: var(--panel-mid);
+  border-radius: 6px;
+  border: 1px solid #333;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  position: relative;
+}
+
+.achievement-card.unlocked {
+  border-color: var(--accent-gold);
+}
+
+.achievement-name {
+  font-size: 13px;
+}
+
+.achievement-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Scrollbars */
+#loadoutBody::-webkit-scrollbar,
+#achievementsBody::-webkit-scrollbar {
+  width: 6px;
+}
+#loadoutBody::-webkit-scrollbar-thumb,
+#achievementsBody::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 3px;
+}
+</style>
+</head>
+<body>
+
+<div id="mainMenu">
+  <div id="logo">EGGPOCALYPSE</div>
+  <div id="subtitle">Domains of the Yolk</div>
+  <button id="playBtn">Press to Hatch</button>
+  <button id="achievementsBtnLobby">View Achievements</button>
+</div>
+
+<div id="ui">
+  <h3>EGG CONFIG</h3>
+
+  <label>Egg Color</label><br>
+  <input type="color" id="eggColor" value="#ffffff"><br><br>
+
+  <label>Bullet Color</label><br>
+  <input type="color" id="bulletColor" value="#ffcc00"><br><br>
+
+  <label>Speed</label><br>
+  <input type="range" id="speed" min="2" max="10" value="5"><br><br>
+
+  <label>Egg Skin</label><br>
+  <select id="eggSkin">
+    <option value="classic">Classic</option>
+    <option value="cracked">Cracked</option>
+    <option value="void">Void Shell</option>
+    <option value="royal">Royal Yolk</option>
+    <option value="sus">Sus Egg</option>
+    <option value="doge">Doge Egg</option>
+    <option value="sigma">Sigma Egg</option>
+    <option value="crying">Crying Emoji Egg</option>
+    <option value="rage">Rage Face Egg</option>
+    <option value="glitch">Glitch Egg</option>
+    <option value="neon">Neon Cyber Egg</option>
+    <option value="toxic">Toxic Slime Egg</option>
+    <option value="galaxy">Galaxy Egg</option>
+    <option value="pumpkin">Pumpkin Egg</option>
+    <option value="ice">Ice Crystal Egg</option>
+    <option value="golden">Golden Egg</option>
+  </select><br><br>
+
+  <button id="startBtn">Start Run</button>
+  <button id="openLoadoutBtn">Weapon Loadout</button>
+
+  <div id="score">Score: 0</div>
+  <div id="levelDisplay">Level: 1 (XP 0 / 20)</div>
+  <div id="weaponDisplay">Weapon: Tier 1 — Single Shot</div>
+  <div id="xpBarContainer"><div id="xpBar"></div></div>
+</div>
+
+<div id="loadoutPanel">
+  <div id="loadoutHeader">
+    <div id="loadoutTitle">WEAPON LOADOUT</div>
+    <button id="closeLoadoutBtn">✕</button>
+  </div>
+  <div id="loadoutBody"></div>
+</div>
+
+<div id="achievementsPanel">
+  <div id="achievementsHeader">
+    <div id="achievementsTitle">ACHIEVEMENTS</div>
+    <button id="closeAchievementsBtn">✕</button>
+  </div>
+  <div id="achievementsBody"></div>
+</div>
+
+<canvas id="gameCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let player;
+let bullets = [];
+let zombies = [];
+let damageNumbers = [];
+let slashes = [];
+let shrineBlocks = [];
+let shrineSlashes = [];
+let divineBeams = [];
+let orbitSwords = [];
+
+let score = 0;
+let gameRunning = false;
+
+// XP / Level / Weapon
+let level = 1;
+let xp = 0;
+let xpToNext = 20;
+let weaponTier = 1;
+
+// Screen shake
+let shakeTime = 0;
+let shakeIntensity = 0;
+
+// Kill count
+let killCount = 0;
+
+// Mouse
+let mouseX = 0;
+let mouseY = 0;
+let mouseDown = false;
+
+// Movement keys
+const keys = { w:false, a:false, s:false, d:false };
+
+// Shrine (secret)
+let shrineActive = false;
+const shrineRadius = 220;
+let shrineTickDamage = 500;
+let shrineTickInterval = 0;
+let lastShrineTick = 0;
+let shrineKillCount = 0;
+
+// Konami (Sukuna)
+const konamiSequence = [
+  "ArrowUp","ArrowUp","ArrowDown","ArrowDown",
+  "ArrowLeft","ArrowRight","ArrowLeft","ArrowRight"
+];
+let konamiIndex = 0;
+
+// Gojo domain
+const gojoSequence = ["w","w","s","s","a","d","a","d"];
+let gojoIndex = 0;
+let gojoDomainActive = false;
+let gojoDomainRadius = 260;
+let frozenZombies = new Set();
+
+// Glitch
+let glitchActive = false;
+let glitchTimer = 0;
+let glitchColor = "red";
+let glitchStarted = false;
+
+// Domain visuals
+let gojoEyesActive = false;
+let sukunaMarksActive = false;
+let gojoHairActive = false;
+
+// Hidden achievements
+let hiddenAchievements = {
+  firstDomain: false,
+  dualDomain: false,
+  realityOverdrive: false,
+  blackHoleMaster: false,
+  minibossSlayer: false,
+  glitchAwakening: false,
+  shrineMassacre: false,
+  memeHunter: false
+};
+
+let blackHoleKills = 0;
+let minibossKills = 0;
+
+// Weapon unlock table
+const weaponDefs = [
+  { tier: 1,  name: "Single Shot",        unlock: 1,   desc: "Basic forward shot.", accent: "gold" },
+  { tier: 2,  name: "Triple Spread",      unlock: 3,   desc: "Three-way spread.", accent: "gold" },
+  { tier: 3,  name: "Crossburst",         unlock: 7,   desc: "Forward + side shots.", accent: "gold" },
+  { tier: 4,  name: "Spiral Shot",        unlock: 12,  desc: "Rotating spiral pattern.", accent: "crimson" },
+  { tier: 5,  name: "Starburst",          unlock: 18,  desc: "Eight-way star shot.", accent: "crimson" },
+  { tier: 6,  name: "Rail Beam",          unlock: 25,  desc: "Piercing beam shot.", accent: "azure" },
+  { tier: 7,  name: "Dual Orbitals",      unlock: 35,  desc: "Orbiting support fire.", accent: "azure" },
+  { tier: 8,  name: "Cataclysm Barrage",  unlock: 50,  desc: "Massive forward cone.", accent: "violet" },
+  { tier: 9,  name: "Black Hole Shot",    unlock: 60,  desc: "Gravity orb that pulls enemies.", accent: "violet" },
+  { tier: 10, name: "Thunder Lance",      unlock: 70,  desc: "Piercing lightning bolt.", accent: "azure" },
+  { tier: 11, name: "Orbiting Swords",    unlock: 80,  desc: "Cursed blades orbit you.", accent: "gold" },
+  { tier: 12, name: "Meteor Barrage",     unlock: 90,  desc: "Meteors crash from above.", accent: "crimson" },
+  { tier: 13, name: "Divine Beam",        unlock: 100, desc: "Vertical beam of light.", accent: "gold" },
+  { tier: 14, name: "Gatling Burst",      unlock: 120, desc: "Rapid-fire stream.", accent: "azure" },
+  { tier: 15, name: "Reality Tear",       unlock: 150, desc: "Rift that slices reality.", accent: "violet" }
+];
+
+const achievementDefs = [
+  { id: "firstDomain", name: "First Domain Breach", desc: "Activate any domain for the first time." },
+  { id: "dualDomain", name: "Dual Domain Catastrophe", desc: "Have both domains active in the same run." },
+  { id: "realityOverdrive", name: "Reality Overdrive", desc: "Use Reality Tear inside a domain." },
+  { id: "blackHoleMaster", name: "Black Hole Mastery", desc: "Kill 10 enemies with a single black hole." },
+  { id: "minibossSlayer", name: "Miniboss Slayer", desc: "Defeat 5 minibosses in one run." },
+  { id: "glitchAwakening", name: "Glitch Awakening", desc: "Trigger a domain glitch and die before activation." },
+  { id: "shrineMassacre", name: "Shrine Massacre", desc: "Kill 100 enemies inside Sukuna's domain." },
+  { id: "memeHunter", name: "Meme Hunter", desc: "Defeat a rare Meme Zombie." }
+];
+
+const accentMap = {
+  gold: "var(--accent-gold)",
+  crimson: "var(--accent-crimson)",
+  azure: "var(--accent-azure)",
+  violet: "var(--accent-violet)"
+};
+
+// MAIN MENU
+document.getElementById("playBtn").onclick = () => {
+  document.getElementById("mainMenu").style.display = "none";
+};
+
+document.getElementById("achievementsBtnLobby").onclick = () => {
+  renderAchievements();
+  document.getElementById("achievementsPanel").classList.add("open");
+};
+
+// Player
+class Player {
+  constructor() {
+    this.x = canvas.width / 2;
+    this.y = canvas.height / 2;
+    this.size = 35;
+    this.color = document.getElementById("eggColor").value;
+    this.speed = parseInt(document.getElementById("speed").value);
+    this.skin = document.getElementById("eggSkin").value;
+  }
+
+  draw() {
+    ctx.save();
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.ellipse(this.x, this.y, this.size, this.size * 1.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Base skins
+    if (this.skin === "cracked") {
+      ctx.strokeStyle = "#333";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(this.x - 10, this.y);
+      ctx.lineTo(this.x - 2, this.y + 8);
+      ctx.lineTo(this.x + 4, this.y - 2);
+      ctx.lineTo(this.x + 10, this.y + 6);
+      ctx.stroke();
+    } else if (this.skin === "void") {
+      ctx.strokeStyle = "#7c4dff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(this.x, this.y, this.size + 4, this.size * 1.3 + 4, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (this.skin === "royal") {
+      ctx.fillStyle = "#ffd700";
+      ctx.beginPath();
+      ctx.moveTo(this.x - 12, this.y - 30);
+      ctx.lineTo(this.x - 4, this.y - 40);
+      ctx.lineTo(this.x + 4, this.y - 30);
+      ctx.lineTo(this.x + 12, this.y - 40);
+      ctx.lineTo(this.x + 18, this.y - 30);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Meme & special skins
+    switch (this.skin) {
+      case "sus":
+        ctx.fillStyle = "#55ccff";
+        ctx.beginPath();
+        ctx.ellipse(this.x, this.y - 5, 20, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      case "doge":
+        ctx.fillStyle = "#ffcc88";
+        ctx.beginPath();
+        ctx.arc(this.x - 15, this.y - 25, 8, 0, Math.PI * 2);
+        ctx.arc(this.x + 15, this.y - 25, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffaaaa";
+        ctx.beginPath();
+        ctx.arc(this.x - 12, this.y + 5, 6, 0, Math.PI * 2);
+        ctx.arc(this.x + 12, this.y + 5, 6, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      case "sigma":
+        ctx.fillStyle = "black";
+        ctx.fillRect(this.x - 20, this.y - 12, 40, 10);
+        ctx.fillRect(this.x - 20, this.y - 12, 10, 20);
+        ctx.fillRect(this.x + 10, this.y - 12, 10, 20);
+        break;
+      case "crying":
+        ctx.fillStyle = "#66ccff";
+        ctx.beginPath();
+        ctx.ellipse(this.x - 10, this.y, 6, 12, 0, 0, Math.PI * 2);
+        ctx.ellipse(this.x + 10, this.y, 6, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      case "rage":
+        ctx.strokeStyle = "#ff0000";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(this.x - 15, this.y - 18);
+        ctx.lineTo(this.x - 5, this.y - 12);
+        ctx.moveTo(this.x + 15, this.y - 18);
+        ctx.lineTo(this.x + 5, this.y - 12);
+        ctx.stroke();
+        break;
+      case "glitch":
+        ctx.fillStyle = "rgba(255,0,255,0.4)";
+        ctx.fillRect(this.x - 30, this.y - 40, 60, 6);
+        ctx.fillStyle = "rgba(0,255,255,0.4)";
+        ctx.fillRect(this.x - 30, this.y - 10, 60, 6);
+        ctx.fillStyle = "rgba(255,255,0,0.4)";
+        ctx.fillRect(this.x - 30, this.y + 20, 60, 6);
+        break;
+      case "neon":
+        ctx.strokeStyle = "#00ffff";
+        ctx.lineWidth = 4;
+        ctx.shadowColor = "#00ffff";
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.ellipse(this.x, this.y, this.size + 4, this.size * 1.3 + 4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        break;
+      case "toxic":
+        ctx.fillStyle = "#00ff55";
+        ctx.beginPath();
+        ctx.arc(this.x - 10, this.y + 20, 10, 0, Math.PI * 2);
+        ctx.arc(this.x + 12, this.y + 25, 12, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      case "galaxy":
+        for (let i = 0; i < 12; i++) {
+          ctx.fillStyle = "white";
+          ctx.fillRect(
+            this.x + (Math.random() * 40 - 20),
+            this.y + (Math.random() * 60 - 30),
+            2, 2
+          );
+        }
+        break;
+      case "pumpkin":
+        ctx.strokeStyle = "#ff8800";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size * 0.9, 0, Math.PI * 2);
+        ctx.stroke();
+        break;
+      case "ice":
+        ctx.strokeStyle = "#aeeaff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y - 20);
+        ctx.lineTo(this.x + 10, this.y - 5);
+        ctx.lineTo(this.x - 5, this.y + 10);
+        ctx.stroke();
+        break;
+      case "golden":
+        ctx.strokeStyle = "#ffd700";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(this.x, this.y, this.size + 6, this.size * 1.3 + 6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        break;
+    }
+
+    // Gojo hair
+    if (gojoHairActive) {
+      ctx.save();
+      ctx.globalAlpha = 0.8 + Math.sin(Date.now() / 150) * 0.2;
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#d0d0ff";
+      ctx.lineWidth = 2;
+
+      for (let i = -3; i <= 3; i++) {
+        const spikeX = this.x + i * 8;
+        const spikeY = this.y - this.size * 1.4;
+        ctx.beginPath();
+        ctx.moveTo(spikeX, spikeY);
+        ctx.lineTo(spikeX + (Math.random() * 10 - 5), spikeY - 25 - Math.random() * 10);
+        ctx.lineTo(spikeX + 6, spikeY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      for (let i = -1; i <= 1; i++) {
+        const spikeX = this.x + i * 14;
+        const spikeY = this.y - this.size * 1.1;
+        ctx.beginPath();
+        ctx.moveTo(spikeX, spikeY);
+        ctx.lineTo(spikeX + (Math.random() * 10 - 5), spikeY - 18 - Math.random() * 6);
+        ctx.lineTo(spikeX + 6, spikeY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    // Eyes
+    if (gojoEyesActive) {
+      ctx.globalAlpha = 0.7 + Math.sin(Date.now() / 120) * 0.3;
+      ctx.fillStyle = "#66ccff";
+      ctx.shadowColor = "#66ccff";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(this.x - 10, this.y - 10, 6, 0, Math.PI * 2);
+      ctx.arc(this.x + 10, this.y - 10, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
+    } else if (sukunaMarksActive) {
+      ctx.fillStyle = "black";
+      ctx.beginPath();
+      ctx.arc(this.x - 10, this.y - 10, 5, 0, Math.PI * 2);
+      ctx.arc(this.x + 10, this.y - 10, 5, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = "black";
+      ctx.beginPath();
+      ctx.arc(this.x - 10, this.y - 10, 5, 0, Math.PI * 2);
+      ctx.arc(this.x + 10, this.y - 10, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Sukuna face markings
+    if (sukunaMarksActive) {
+      ctx.save();
+      ctx.globalAlpha = 0.8 + Math.sin(Date.now() / 150) * 0.2;
+      ctx.strokeStyle = "#ff3366";
+      ctx.lineWidth = 3;
+
+      ctx.beginPath();
+      ctx.moveTo(this.x - 12, this.y - 25);
+      ctx.lineTo(this.x - 4, this.y - 20);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(this.x + 12, this.y - 25);
+      ctx.lineTo(this.x + 4, this.y - 20);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(this.x - 18, this.y - 2);
+      ctx.lineTo(this.x - 8, this.y + 4);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(this.x + 18, this.y - 2);
+      ctx.lineTo(this.x + 8, this.y + 4);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+}
+
+// Bullet
+class Bullet {
+  constructor(x, y, angle, damage) {
+    this.x = x;
+    this.y = y;
+    this.size = 6;
+    this.speed = 10 + (weaponTier - 1) * 0.8;
+    this.angle = angle;
+    this.color = document.getElementById("bulletColor").value;
+    this.damage = damage;
+    this.piercing = false;
+  }
+
+  update() {
+    this.x += Math.cos(this.angle) * this.speed;
+    this.y += Math.sin(this.angle) * this.speed;
+  }
+
+  draw() {
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// Zombie
+class Zombie {
+  constructor(isBoss = false, variant = "normal") {
+    this.isBoss = isBoss;
+    this.variant = variant;
+
+    this.x = Math.random() < 0.5 ? 0 : canvas.width;
+    this.y = Math.random() * canvas.height;
+
+    this.baseSize = isBoss ? 70 : 40;
+    this.size = this.baseSize;
+    this.speed = isBoss ? 0.5 + Math.random() * 0.4 : 0.4 + Math.random() * 0.6;
+    this.maxHp = isBoss ? 80 + level * 20 : 10 + level * 2;
+    this.hp = this.maxHp;
+    this.color = isBoss ? "#ff4081" : "#55ff55";
+
+    if (this.variant === "fast") {
+      this.speed *= 2.2;
+      this.maxHp *= 0.6;
+      this.hp = this.maxHp;
+      this.color = "#ffcc00";
+    } else if (this.variant === "tank") {
+      this.speed *= 0.4;
+      this.baseSize *= 1.4;
+      this.size = this.baseSize;
+      this.maxHp *= 3.5;
+      this.hp = this.maxHp;
+      this.color = "#3f51b5";
+    } else if (this.variant === "exploder") {
+      this.speed *= 1.2;
+      this.maxHp *= 0.8;
+      this.hp = this.maxHp;
+      this.color = "#ff7043";
+    } else if (this.variant === "miniboss") {
+      this.baseSize *= 1.6;
+      this.size = this.baseSize;
+      this.speed *= 0.8;
+      this.maxHp *= 5;
+      this.hp = this.maxHp;
+      this.color = "#9c27b0";
+    }
+
+    if (this.variant === "meme") {
+      this.speed *= 1.4;
+      this.baseSize *= 1.3;
+      this.size = this.baseSize;
+      this.maxHp *= 4;
+      this.hp = this.maxHp;
+      this.color = "#ffffff";
+      this.isMeme = true;
+      const memeList = [
+        "sus", "doge", "troll", "rage", "crying", "sigma", "buff", "clown"
+      ];
+      this.memeType = memeList[Math.floor(Math.random() * memeList.length)];
+    }
+  }
+
+  update() {
+    if (gojoDomainActive) {
+      const dist = Math.hypot(player.x - this.x, player.y - this.y);
+      if (dist < gojoDomainRadius) {
+        frozenZombies.add(this);
+      } else {
+        frozenZombies.delete(this);
+      }
+    }
+
+    if (frozenZombies.has(this)) return;
+
+    if (this.variant === "miniboss" && Math.random() < 0.002) {
+      this.speed *= 1.4;
+    }
+
+    const angle = Math.atan2(player.y - this.y, player.x - this.x);
+    this.x += Math.cos(angle) * this.speed;
+    this.y += Math.sin(angle) * this.speed;
+  }
+
+  draw() {
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.ellipse(this.x, this.y, this.size, this.size * 1.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Meme zombie textures
+    if (this.variant === "meme") {
+      ctx.save();
+      switch (this.memeType) {
+        case "sus":
+          ctx.fillStyle = "#55ccff";
+          ctx.beginPath();
+          ctx.ellipse(this.x, this.y - 5, 22, 14, 0, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        case "doge":
+          ctx.fillStyle = "#ffcc88";
+          ctx.beginPath();
+          ctx.arc(this.x - 18, this.y - 30, 10, 0, Math.PI * 2);
+          ctx.arc(this.x + 18, this.y - 30, 10, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        case "troll":
+          ctx.strokeStyle = "black";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y + 10, 25, 0, Math.PI);
+          ctx.stroke();
+          break;
+        case "rage":
+          ctx.strokeStyle = "#ff0000";
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(this.x - 20, this.y - 20);
+          ctx.lineTo(this.x - 5, this.y - 10);
+          ctx.moveTo(this.x + 20, this.y - 20);
+          ctx.lineTo(this.x + 5, this.y - 10);
+          ctx.stroke();
+          break;
+        case "crying":
+          ctx.fillStyle = "#66ccff";
+          ctx.beginPath();
+          ctx.ellipse(this.x - 12, this.y + 10, 8, 14, 0, 0, Math.PI * 2);
+          ctx.ellipse(this.x + 12, this.y + 10, 8, 14, 0, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        case "sigma":
+          ctx.fillStyle = "black";
+          ctx.fillRect(this.x - 25, this.y - 12, 50, 12);
+          break;
+        case "buff":
+          ctx.fillStyle = "#ffcc00";
+          ctx.fillRect(this.x - 35, this.y + 10, 70, 20);
+          break;
+        case "clown":
+          ctx.fillStyle = "#ff4444";
+          ctx.beginPath();
+          ctx.arc(this.x, this.y - 5, 12, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+      }
+      ctx.restore();
+    }
+
+    ctx.fillStyle = "black";
+    if (this.isBoss || this.variant === "miniboss") {
+      ctx.fillRect(this.x - 20, this.y - 12, 12, 6);
+      ctx.fillRect(this.x + 8, this.y - 12, 12, 6);
+    } else {
+      ctx.fillRect(this.x - 15, this.y - 10, 10, 5);
+      ctx.fillRect(this.x + 5, this.y - 10, 10, 5);
+    }
+
+    if (frozenZombies.has(this)) {
+      ctx.strokeStyle = "rgba(0,150,255,0.8)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(this.x, this.y, this.size + 4, this.size * 1.3 + 4, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const hpRatio = this.hp / this.maxHp;
+    const barWidth = this.baseSize * 1.6;
+    ctx.fillStyle = "#222";
+    ctx.fillRect(this.x - barWidth / 2, this.y - this.baseSize * 1.6, barWidth, 6);
+    ctx.fillStyle = this.isBoss || this.variant === "miniboss" ? "#ff4081" : "#4caf50";
+    ctx.fillRect(this.x - barWidth / 2, this.y - this.baseSize * 1.6, barWidth * hpRatio, 6);
+  }
+}
+
+// Slash
+class Slash {
+  constructor(angle) {
+    this.angle = angle;
+    this.life = 0;
+    this.maxLife = 25;
+  }
+
+  update() { this.life++; }
+
+  draw() {
+    const progress = this.life / this.maxLife;
+    const alpha = 1 - progress;
+    const length = 80 + 60 * (1 - progress);
+
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.rotate(this.angle);
+
+    const grad = ctx.createLinearGradient(0, 0, length, 0);
+    grad.addColorStop(0, `rgba(255,80,80,${alpha})`);
+    grad.addColorStop(1, `rgba(255,255,255,0)`);
+
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(length, 0);
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Damage zombies hit by player-centered slashes
+    zombies.forEach((z, zi) => {
+      const dx = z.x - player.x;
+      const dy = z.y - player.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 80) {
+        const sd = getSlashDamage();
+        z.hp -= sd;
+        spawnDamageNumber(z.x, z.y - z.baseSize * 0.8, sd, false);
+        if (z.hp <= 0) {
+          shrineKillCount++;
+          if (shrineKillCount >= 100 && !hiddenAchievements.shrineMassacre) {
+            hiddenAchievements.shrineMassacre = true;
+            triggerSecretFlash("red");
+            saveProgress();
+          }
+          let xpGain = 4;
+          if (z.variant === "tank") xpGain = 8;
+          if (z.variant === "fast") xpGain = 4;
+          if (z.variant === "miniboss" || z.isBoss) xpGain = 20;
+          if (z.variant === "meme") xpGain = 1000;
+          addXP(xpGain);
+          if (z.variant === "meme" && !hiddenAchievements.memeHunter) {
+            hiddenAchievements.memeHunter = true;
+            triggerSecretFlash("gold");
+            saveProgress();
+          }
+          zombies.splice(zi, 1);
+          score++;
+          killCount++;
+          document.getElementById("score").textContent = "Score: " + score;
+          triggerShake(z.isBoss ? 18 : 8, 200);
+        }
+      }
+    });
+  }
+
+  isDead() { return this.life >= this.maxLife; }
+}
+
+// Damage number
+class DamageNumber {
+  constructor(x, y, value, isCrit = false) {
+    this.x = x;
+    this.y = y;
+    this.value = value;
+    this.life = 0;
+    this.maxLife = 40;
+    this.isCrit = isCrit;
+  }
+
+  update() {
+    this.life++;
+    this.y -= 0.5;
+  }
+
+  draw() {
+    const alpha = 1 - this.life / this.maxLife;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = this.isCrit ? "#ffeb3b" : "#ffffff";
+    ctx.font = this.isCrit ? "bold 18px Arial" : "14px Arial";
+    ctx.fillText(this.value, this.x, this.y);
+    ctx.restore();
+  }
+
+  isDead() { return this.life >= this.maxLife; }
+}
+
+// Shrine block
+class ShrineBlock {
+  constructor(x, y, size) {
+    this.x = x;
+    this.y = y;
+    this.size = size;
+  }
+
+  update() {}
+
+  draw() {
+    ctx.save();
+    ctx.fillStyle = "rgba(180, 0, 0, 0.85)";
+    ctx.fillRect(this.x, this.y, this.size, this.size);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+    ctx.fillRect(this.x + 4, this.y + 4, this.size - 8, this.size - 8);
+    ctx.restore();
+  }
+}
+
+// Input
+window.addEventListener("mousemove", (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+
+window.addEventListener("mousedown", () => { mouseDown = true; });
+window.addEventListener("mouseup", () => { mouseDown = false; });
+
+window.addEventListener("click", (e) => {
+  if (!gameRunning) return;
+
+  const angle = Math.atan2(e.clientY - player.y, e.clientX - player.x);
+  const baseDamage = 6 + level * 1.2;
+  const critChance = 0.1 + level * 0.01;
+  const isCrit = Math.random() < critChance;
+  const damage = isCrit ? baseDamage * 2 : baseDamage;
+
+  if (weaponTier === 1) {
+    bullets.push(new Bullet(player.x, player.y, angle, damage));
+  } else if (weaponTier === 2) {
+    bullets.push(new Bullet(player.x, player.y, angle, damage));
+    bullets.push(new Bullet(player.x, player.y, angle + 0.12, damage * 0.8));
+    bullets.push(new Bullet(player.x, player.y, angle - 0.12, damage * 0.8));
+  } else if (weaponTier === 3) {
+    bullets.push(new Bullet(player.x, player.y, angle, damage));
+    bullets.push(new Bullet(player.x, player.y, angle + 0.16, damage * 0.9));
+    bullets.push(new Bullet(player.x, player.y, angle - 0.16, damage * 0.9));
+    bullets.push(new Bullet(player.x, player.y, angle + Math.PI / 2, damage * 0.6));
+    bullets.push(new Bullet(player.x, player.y, angle - Math.PI / 2, damage * 0.6));
+  } else if (weaponTier === 4) {
+    for (let i = 0; i < 4; i++) {
+      const a = angle + i * (Math.PI / 2);
+      bullets.push(new Bullet(player.x, player.y, a, damage * 0.9));
+    }
+  } else if (weaponTier === 5) {
+    for (let i = 0; i < 8; i++) {
+      const a = angle + i * (Math.PI / 4);
+      bullets.push(new Bullet(player.x, player.y, a, damage * 0.8));
+    }
+  } else if (weaponTier === 6) {
+    const beam = new Bullet(player.x, player.y, angle, damage * 3);
+    beam.size = 10;
+    beam.speed = 22;
+    beam.piercing = true;
+    beam.isRail = true;
+    bullets.push(beam);
+  } else if (weaponTier === 7) {
+    bullets.push(new Bullet(player.x, player.y, angle + 0.5, damage));
+    bullets.push(new Bullet(player.x, player.y, angle - 0.5, damage));
+  } else if (weaponTier === 8) {
+    for (let i = -10; i <= 10; i++) {
+      const a = angle + i * 0.05;
+      bullets.push(new Bullet(player.x, player.y, a, damage * 0.7));
+    }
+  } else if (weaponTier === 9) {
+    const orb = new Bullet(player.x, player.y, angle, damage);
+    orb.size = 18;
+    orb.speed = 4;
+    orb.isBlackHole = true;
+    orb.life = 0;
+    bullets.push(orb);
+  } else if (weaponTier === 10) {
+    const bolt = new Bullet(player.x, player.y, angle, damage * 2.5);
+    bolt.speed = 22;
+    bolt.size = 10;
+    bolt.piercing = true;
+    bolt.isThunder = true;
+    bullets.push(bolt);
+  } else if (weaponTier === 11) {
+    bullets.push(new Bullet(player.x, player.y, angle, damage));
+  } else if (weaponTier === 12) {
+    for (let i = 0; i < 3; i++) {
+      const mx = e.clientX + (Math.random() * 120 - 60);
+      const meteor = {
+        x: mx,
+        y: -50,
+        targetY: e.clientY,
+        speed: 14,
+        size: 20,
+        isMeteor: true,
+        damage: damage * 2
+      };
+      bullets.push(meteor);
+    }
+  } else if (weaponTier === 13) {
+    divineBeams.push({ x: e.clientX, life: 0 });
+  } else if (weaponTier === 14) {
+    bullets.push(new Bullet(player.x, player.y, angle, damage * 0.6));
+  } else if (weaponTier === 15) {
+    const tear = {
+      x: player.x,
+      y: player.y,
+      angle: angle,
+      life: 0,
+      maxLife: 20,
+      isTear: true,
+      damage: damage * 1.5,
+      synergy: shrineActive ? "sukuna" : (gojoDomainActive ? "gojo" : null)
+    };
+    bullets.push(tear);
+  }
+});
+
+// Movement + sequences
+window.addEventListener("keydown", (e) => {
+  if (gameRunning) {
+    if (e.key === "w") keys.w = true;
+    if (e.key === "s") keys.s = true;
+    if (e.key === "a") keys.a = true;
+    if (e.key === "d") keys.d = true;
+  }
+
+  // Konami
+  const keyRaw = e.key;
+  const expectedKonami = konamiSequence[konamiIndex];
+  if (expectedKonami && keyRaw === expectedKonami) {
+    konamiIndex++;
+    if (konamiIndex === konamiSequence.length) {
+      glitchColor = "red";
+      startGlitch(800);
+      setTimeout(() => activateShrine(), 800);
+      konamiIndex = 0;
+    }
+  } else if (!["w","a","s","d"].includes(e.key.toLowerCase())) {
+    konamiIndex = 0;
+  }
+
+  // Gojo domain wwssadad
+  const key = e.key.toLowerCase();
+  const expectedGojo = gojoSequence[gojoIndex];
+  if (key === expectedGojo) {
+    gojoIndex++;
+    if (gojoIndex === gojoSequence.length) {
+      glitchColor = "blue";
+      startGlitch(900);
+      setTimeout(() => activateGojoDomain(), 900);
+      gojoIndex = 0;
+    }
+  } else {
+    if (["w","a","s","d"].includes(key)) {
+      gojoIndex = (key === gojoSequence[0]) ? 1 : 0;
+    } else {
+      gojoIndex = 0;
+    }
+  }
+
+  if (e.key === "Escape") {
+    closeLoadout();
+    closeAchievements();
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  if (e.key === "w") keys.w = false;
+  if (e.key === "s") keys.s = false;
+  if (e.key === "a") keys.a = false;
+  if (e.key === "d") keys.d = false;
+});
+
+// Spawn zombies
+function spawnZombie() {
+  if (!gameRunning) return;
+
+  let isBoss = false;
+  let variant = "normal";
+
+  if (Math.random() < 0.05) {
+    variant = "miniboss";
+  } else {
+    const roll = Math.random();
+    if (roll < 0.25) variant = "fast";
+    else if (roll < 0.45) variant = "tank";
+    else if (roll < 0.6) variant = "exploder";
+    else variant = "normal";
+  }
+
+  // 1% chance for meme zombie
+  if (Math.random() < 0.01) {
+    variant = "meme";
+  }
+
+  if (killCount > 0 && killCount % 15 === 0) {
+    isBoss = true;
+    variant = "miniboss";
+  }
+
+  zombies.push(new Zombie(isBoss, variant));
+
+  const delay = 900 - Math.min(level * 20, 500);
+  setTimeout(spawnZombie, Math.max(300, delay));
+}
+
+// Slash damage scaling
+function getSlashDamage() {
+  return 1 + Math.floor(level / 10);
+}
+
+// Shrine activation
+function activateShrine() {
+  if (shrineActive) return;
+  shrineActive = true;
+
+  unlockFirstDomain();
+  checkDualDomain();
+  sukunaMarksActive = true;
+  gojoEyesActive = false;
+  gojoHairActive = false;
+  sukunaLaughGlitch();
+
+  shrineBlocks = [];
+  const blockSize = 40;
+  const radius = 260;
+  for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 12) {
+    const bx = player.x + Math.cos(angle) * radius - blockSize / 2;
+    const by = player.y + Math.sin(angle) * radius - blockSize / 2;
+    shrineBlocks.push(new ShrineBlock(bx, by, blockSize));
+  }
+}
+
+// Gojo domain activation
+function activateGojoDomain() {
+  gojoDomainActive = true;
+  unlockFirstDomain();
+  checkDualDomain();
+  gojoEyesActive = true;
+  gojoHairActive = true;
+  sukunaMarksActive = false;
+}
+
+// Sukuna laugh glitch
+function sukunaLaughGlitch() {
+  const overlay = document.createElement("div");
+  overlay.style.position = "fixed";
+  overlay.style.inset = "0";
+  overlay.style.pointerEvents = "none";
+  overlay.style.background = "radial-gradient(circle at center, rgba(255,0,0,0.35), rgba(0,0,0,0.95))";
+  overlay.style.mixBlendMode = "screen";
+  overlay.style.opacity = "0";
+  overlay.style.transition = "opacity 0.2s ease-out";
+  overlay.style.zIndex = "9998";
+  document.body.appendChild(overlay);
+
+  requestAnimationFrame(() => {
+    overlay.style.opacity = "1";
+    setTimeout(() => {
+      overlay.style.opacity = "0";
+      setTimeout(() => overlay.remove(), 200);
+    }, 250);
+  });
+}
+
+// Shrine aura + tick damage + slashes
+function handleShrine() {
+  if (!shrineActive) return;
+
+  const time = Date.now() / 300;
+  const pulse = 0.15 * Math.sin(time) + 0.85;
+  const radius = shrineRadius * pulse;
+
+  const gradient = ctx.createRadialGradient(
+    player.x, player.y, radius * 0.1,
+    player.x, player.y, radius
+  );
+  gradient.addColorStop(0, "rgba(255,0,0,0.35)");
+  gradient.addColorStop(0.6, "rgba(120,0,0,0.25)");
+  gradient.addColorStop(1, "rgba(0,0,0,0)");
+
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Blood mist thickening with shrine kills
+  const mistStrength = Math.min(shrineKillCount / 50, 0.6);
+  ctx.save();
+  ctx.globalAlpha = mistStrength;
+  ctx.fillStyle = "rgba(120,0,0,1)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.restore();
+
+  if (Math.random() < 0.4) {
+    slashes.push(new Slash(Math.random() * Math.PI * 2));
+  }
+
+  slashes.forEach((s, i) => {
+    s.update();
+    s.draw();
+    if (s.isDead()) slashes.splice(i, 1);
+  });
+
+  if (Math.random() < 0.25) {
+    const angle = Math.random() * Math.PI * 2;
+    const distance = shrineRadius * (0.8 + Math.random() * 0.3);
+    const sx = player.x + Math.cos(angle) * distance;
+    const sy = player.y + Math.sin(angle) * distance;
+    shrineSlashes.push({
+      x: sx,
+      y: sy,
+      angle: angle + Math.PI / 2,
+      life: 0,
+      maxLife: 20,
+      curveDir: Math.random() < 0.5 ? -1 : 1
+    });
+  }
+
+  for (let i = shrineSlashes.length - 1; i >= 0; i--) {
+    const s = shrineSlashes[i];
+    s.life++;
+    s.angle += 0.06 * s.curveDir;
+    const progress = s.life / s.maxLife;
+    const alpha = 1 - progress;
+    const length = 60 + 40 * (1 - progress);
+
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(s.angle);
+
+    const grad = ctx.createLinearGradient(0, 0, length, 0);
+    grad.addColorStop(0, `rgba(255,40,40,${alpha})`);
+    grad.addColorStop(1, `rgba(255,255,255,0)`);
+
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(length, 0);
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Damage zombies hit by shrine slashes
+    zombies.forEach((z, zi) => {
+      const dx = z.x - s.x;
+      const dy = z.y - s.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 40) {
+        const sd = getSlashDamage();
+        z.hp -= sd;
+        spawnDamageNumber(z.x, z.y - z.baseSize * 0.8, sd, false);
+        if (z.hp <= 0) {
+          shrineKillCount++;
+          if (shrineKillCount >= 100 && !hiddenAchievements.shrineMassacre) {
+            hiddenAchievements.shrineMassacre = true;
+            triggerSecretFlash("red");
+            saveProgress();
+          }
+
+          let xpGain = 4;
+          if (z.variant === "tank") xpGain = 8;
+          if (z.variant === "fast") xpGain = 4;
+          if (z.variant === "miniboss" || z.isBoss) xpGain = 20;
+          if (z.variant === "meme") xpGain = 1000;
+
+          addXP(xpGain);
+          if (z.variant === "meme" && !hiddenAchievements.memeHunter) {
+            hiddenAchievements.memeHunter = true;
+            triggerSecretFlash("gold");
+            saveProgress();
+          }
+
+          zombies.splice(zi, 1);
+          score++;
+          killCount++;
+          document.getElementById("score").textContent = "Score: " + score;
+          triggerShake(z.isBoss ? 18 : 8, 200);
+
+          // Chain slash
+          shrineSlashes.push({
+            x: z.x,
+            y: z.y,
+            angle: s.angle + (Math.random() * 0.8 - 0.4),
+            life: 0,
+            maxLife: 18,
+            curveDir: Math.random() < 0.5 ? -1 : 1
+          });
+        }
+      }
+    });
+
+    if (s.life >= s.maxLife) shrineSlashes.splice(i, 1);
+  }
+
+  const now = Date.now();
+  if (now - lastShrineTick > shrineTickInterval) {
+    for (let i = zombies.length - 1; i >= 0; i--) {
+      const z = zombies[i];
+      const dist = Math.hypot(player.x - z.x, player.y - z.y);
+      if (dist < shrineRadius) {
+        z.hp -= shrineTickDamage;
+        spawnDamageNumber(z.x, z.y - z.baseSize * 0.8, shrineTickDamage, false);
+        if (z.hp <= 0) {
+          shrineKillCount++;
+          if (shrineKillCount >= 100 && !hiddenAchievements.shrineMassacre) {
+            hiddenAchievements.shrineMassacre = true;
+            triggerSecretFlash("red");
+            saveProgress();
+          }
+
+          let xpGain = 4;
+          if (z.variant === "tank") xpGain = 8;
+          if (z.variant === "fast") xpGain = 4;
+          if (z.variant === "miniboss" || z.isBoss) xpGain = 20;
+          if (z.variant === "meme") xpGain = 1000;
+
+          addXP(xpGain);
+          if (z.variant === "meme" && !hiddenAchievements.memeHunter) {
+            hiddenAchievements.memeHunter = true;
+            triggerSecretFlash("gold");
+            saveProgress();
+          }
+
+          zombies.splice(i, 1);
+          score++;
+          killCount++;
+          document.getElementById("score").textContent = "Score: " + score;
+          triggerShake(z.isBoss ? 18 : 8, 200);
+        }
+      }
+    }
+    lastShrineTick = now;
+  }
+}
+
+// Gojo domain render
+function handleGojoDomain() {
+  if (!gojoDomainActive) return;
+
+  const time = Date.now() / 300;
+  const pulse = 0.15 * Math.sin(time) + 0.85;
+  const radius = gojoDomainRadius * pulse;
+
+  const gradient = ctx.createRadialGradient(
+    player.x, player.y, radius * 0.1,
+    player.x, player.y, radius
+  );
+  gradient.addColorStop(0, "rgba(0,150,255,0.35)");
+  gradient.addColorStop(0.6, "rgba(0,80,200,0.25)");
+  gradient.addColorStop(1, "rgba(0,0,0,0)");
+
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.globalAlpha = 0.08;
+  ctx.fillStyle = "#00aaff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.restore();
+}
+
+// Glitch
+function startGlitch(duration) {
+  glitchActive = true;
+  glitchStarted = true;
+  glitchTimer = Date.now() + duration;
+}
+
+function handleGlitch() {
+  if (!glitchActive) return;
+  const remaining = glitchTimer - Date.now();
+  if (remaining <= 0) {
+    glitchActive = false;
+    return;
+  }
+
+  ctx.translate((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20);
+
+  ctx.globalAlpha = 0.15 + Math.random() * 0.25;
+  ctx.fillStyle = glitchColor === "red" ? "rgba(255,0,0,0.6)" : "rgba(0,150,255,0.6)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.globalAlpha = 0.2;
+  for (let i = 0; i < 12; i++) {
+    ctx.fillRect(
+      Math.random() * canvas.width,
+      Math.random() * canvas.height,
+      40 + Math.random() * 80,
+      4
+    );
+  }
+  ctx.globalAlpha = 1;
+}
+
+// XP / Level / Weapon
+function computeXpToNextFromLevel(lvl) {
+  let base = 20;
+  for (let i = 1; i < lvl; i++) {
+    base = Math.floor(base * 1.18 + 6);
+  }
+  return base;
+}
+
+function addXP(amount) {
+  xp += amount;
+  while (xp >= xpToNext) {
+    xp -= xpToNext;
+    level++;
+    xpToNext = Math.floor(xpToNext * 1.18 + 6);
+    saveProgress();
+  }
+  updateXPUI();
+  updateWeaponUI();
+  renderLoadoutCards();
+}
+
+function updateXPUI() {
+  const xpBar = document.getElementById("xpBar");
+  const levelDisplay = document.getElementById("levelDisplay");
+  const ratio = xp / xpToNext;
+  xpBar.style.width = (ratio * 100) + "%";
+  levelDisplay.textContent = `Level: ${level} (XP ${Math.floor(xp)} / ${xpToNext})`;
+}
+
+function updateWeaponUI() {
+  const weaponDisplay = document.getElementById("weaponDisplay");
+  const def = weaponDefs.find(w => w.tier === weaponTier);
+  if (def) {
+    weaponDisplay.textContent = `Weapon: Tier ${def.tier} — ${def.name}`;
+  } else {
+    weaponDisplay.textContent = `Weapon: Tier ${weaponTier}`;
+  }
+}
+
+// Damage numbers
+function spawnDamageNumber(x, y, value, isCrit) {
+  damageNumbers.push(new DamageNumber(x, y, value, isCrit));
+}
+
+// Screen shake
+function triggerShake(intensity, duration) {
+  shakeIntensity = intensity;
+  shakeTime = Date.now() + duration;
+}
+
+function applyShake() {
+  if (Date.now() < shakeTime) {
+    const dx = (Math.random() - 0.5) * shakeIntensity;
+    const dy = (Math.random() - 0.5) * shakeIntensity;
+    ctx.translate(dx, dy);
+  }
+}
+
+// Hidden achievements helpers
+function unlockFirstDomain() {
+  if (!hiddenAchievements.firstDomain) {
+    hiddenAchievements.firstDomain = true;
+    triggerSecretFlash("red");
+    saveProgress();
+  }
+}
+
+function checkDualDomain() {
+  if (shrineActive && gojoDomainActive && !hiddenAchievements.dualDomain) {
+    hiddenAchievements.dualDomain = true;
+    triggerSecretFlash("purple");
+    saveProgress();
+  }
+}
+
+function triggerSecretFlash(color) {
+  const flash = document.createElement("div");
+  flash.style.position = "fixed";
+  flash.style.top = "0";
+  flash.style.left = "0";
+  flash.style.width = "100%";
+  flash.style.height = "100%";
+  flash.style.pointerEvents = "none";
+  flash.style.background = color === "red" ? "rgba(255,0,0,0.25)"
+                        : color === "blue" ? "rgba(0,150,255,0.25)"
+                        : color === "purple" ? "rgba(150,0,255,0.25)"
+                        : color === "violet" ? "rgba(200,0,255,0.25)"
+                        : "rgba(255,215,0,0.25)";
+  flash.style.opacity = "0";
+  flash.style.transition = "opacity 0.4s ease-out";
+  flash.style.zIndex = "9999";
+
+  document.body.appendChild(flash);
+
+  requestAnimationFrame(() => {
+    flash.style.opacity = "1";
+    setTimeout(() => {
+      flash.style.opacity = "0";
+      setTimeout(() => flash.remove(), 400);
+    }, 200);
+  });
+}
+
+// Save / load
+function saveProgress() {
+  localStorage.setItem("egg_hiddenAchievements", JSON.stringify(hiddenAchievements));
+  localStorage.setItem("egg_level", String(level));
+}
+
+function loadProgress() {
+  const a = localStorage.getItem("egg_hiddenAchievements");
+  if (a) {
+    try { hiddenAchievements = JSON.parse(a); } catch {}
+  }
+  const lvl = localStorage.getItem("egg_level");
+  if (lvl) {
+    const parsed = parseInt(lvl);
+    if (!isNaN(parsed) && parsed > 0) level = parsed;
+  }
+  xp = 0;
+  xpToNext = computeXpToNextFromLevel(level);
+}
+
+window.addEventListener("beforeunload", saveProgress);
+
+// Game over
+function gameOver() {
+  gameRunning = false;
+
+  if (glitchStarted && !shrineActive && !gojoDomainActive && !hiddenAchievements.glitchAwakening) {
+    hiddenAchievements.glitchAwakening = true;
+    triggerSecretFlash("blue");
+    saveProgress();
+  }
+
+  const fade = document.createElement("div");
+  fade.style.position = "fixed";
+  fade.style.top = "0";
+  fade.style.left = "0";
+  fade.style.width = "100%";
+  fade.style.height = "100%";
+  fade.style.background = "black";
+  fade.style.opacity = "0";
+  fade.style.transition = "opacity 1s";
+  fade.style.zIndex = "998";
+  document.body.appendChild(fade);
+
+  setTimeout(() => fade.style.opacity = "1", 10);
+
+  setTimeout(() => {
+    zombies = [];
+    bullets = [];
+    slashes = [];
+    shrineBlocks = [];
+    shrineSlashes = [];
+    damageNumbers = [];
+    divineBeams = [];
+    orbitSwords = [];
+    frozenZombies.clear();
+    shrineActive = false;
+    gojoDomainActive = false;
+    score = 0;
+    killCount = 0;
+    blackHoleKills = 0;
+    minibossKills = 0;
+    glitchActive = false;
+    glitchStarted = false;
+    shrineKillCount = 0;
+    gojoEyesActive = false;
+    gojoHairActive = false;
+    sukunaMarksActive = false;
+    xp = 0;
+    xpToNext = computeXpToNextFromLevel(level);
+    weaponTier = 1;
+    document.getElementById("score").textContent = "Score: 0";
+    updateXPUI();
+    updateWeaponUI();
+    renderLoadoutCards();
+
+    document.getElementById("mainMenu").style.display = "flex";
+    document.body.removeChild(fade);
+  }, 1200);
+}
+
+// Loadout UI
+const loadoutPanel = document.getElementById("loadoutPanel");
+const loadoutBody = document.getElementById("loadoutBody");
+document.getElementById("openLoadoutBtn").onclick = () => openLoadout();
+document.getElementById("closeLoadoutBtn").onclick = () => closeLoadout();
+
+function openLoadout() {
+  loadoutPanel.classList.add("open");
+}
+function closeLoadout() {
+  loadoutPanel.classList.remove("open");
+}
+
+function renderLoadoutCards() {
+  loadoutBody.innerHTML = "";
+  weaponDefs.forEach(def => {
+    const card = document.createElement("div");
+    card.className = "weapon-card";
+    const unlocked = level >= def.unlock;
+    card.classList.add(unlocked ? "unlocked" : "locked");
+
+    const tier = document.createElement("div");
+    tier.className = "weapon-tier";
+    tier.textContent = `TIER ${def.tier}`;
+    card.appendChild(tier);
+
+    const name = document.createElement("div");
+    name.className = "weapon-name";
+    name.textContent = def.name;
+    card.appendChild(name);
+
+    const desc = document.createElement("div");
+    desc.className = "weapon-desc";
+    desc.textContent = def.desc;
+    card.appendChild(desc);
+
+    const stats = document.createElement("div");
+    stats.className = "weapon-stats";
+    stats.textContent = `Unlock: Level ${def.unlock}`;
+    card.appendChild(stats);
+
+    const buttons = document.createElement("div");
+    buttons.className = "weapon-buttons";
+
+    const previewBtn = document.createElement("button");
+    previewBtn.className = "preview";
+    previewBtn.textContent = "Preview";
+    previewBtn.disabled = !unlocked;
+    previewBtn.onclick = () => {
+      spawnDamageNumber(player ? player.x : canvas.width / 2, (player ? player.y : canvas.height / 2) - 40, `T${def.tier}`, false);
+      triggerShake(6, 120);
+    };
+
+    const equipBtn = document.createElement("button");
+    equipBtn.className = "equip";
+    equipBtn.textContent = "Equip";
+    equipBtn.disabled = !unlocked;
+    equipBtn.onclick = () => {
+      weaponTier = def.tier;
+      updateWeaponUI();
+    };
+
+    buttons.appendChild(previewBtn);
+    buttons.appendChild(equipBtn);
+    card.appendChild(buttons);
+
+    const accent = document.createElement("div");
+    accent.className = "weapon-accent";
+    accent.style.background = accentMap[def.accent] || "var(--accent-gold)";
+    card.appendChild(accent);
+
+    loadoutBody.appendChild(card);
+  });
+}
+
+// Achievements UI
+const achievementsPanel = document.getElementById("achievementsPanel");
+document.getElementById("closeAchievementsBtn").onclick = () => closeAchievements();
+
+function closeAchievements() {
+  achievementsPanel.classList.remove("open");
+}
+
+function renderAchievements() {
+  const body = document.getElementById("achievementsBody");
+  body.innerHTML = "";
+
+  achievementDefs.forEach(a => {
+    const card = document.createElement("div");
+    card.className = "achievement-card";
+    if (hiddenAchievements[a.id]) card.classList.add("unlocked");
+
+    const name = document.createElement("div");
+    name.className = "achievement-name";
+    name.textContent = a.name;
+
+    const desc = document.createElement("div");
+    desc.className = "achievement-desc";
+    desc.textContent = hiddenAchievements[a.id] ? a.desc : "???";
+
+    card.appendChild(name);
+    card.appendChild(desc);
+    body.appendChild(card);
+  });
+}
+
+// Game loop
+function gameLoop() {
+  if (!gameRunning) return;
+
+  ctx.save();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  applyShake();
+  handleGlitch();
+
+  // Smooth movement
+  if (gameRunning && player) {
+    let vx = 0, vy = 0;
+    if (keys.w) vy -= 1;
+    if (keys.s) vy += 1;
+    if (keys.a) vx -= 1;
+    if (keys.d) vx += 1;
+
+    if (vx !== 0 || vy !== 0) {
+      const len = Math.hypot(vx, vy) || 1;
+      vx /= len;
+      vy /= len;
+      player.x += vx * player.speed;
+      player.y += vy * player.speed;
+    }
+  }
+
+  handleShrine();
+  handleGojoDomain();
+
+  shrineBlocks.forEach(b => { b.update(); b.draw(); });
+
+  if (weaponTier >= 11) {
+    if (orbitSwords.length === 0) {
+      for (let i = 0; i < 4; i++) {
+        orbitSwords.push({ angle: i * (Math.PI / 2) });
+      }
+    }
+    orbitSwords.forEach(s => {
+      s.angle += 0.05;
+      const sx = player.x + Math.cos(s.angle) * 80;
+      const sy = player.y + Math.sin(s.angle) * 80;
+      ctx.fillStyle = "#cddc39";
+      ctx.fillRect(sx - 6, sy - 2, 12, 4);
+      zombies.forEach(z => {
+        if (Math.hypot(z.x - sx, z.y - sy) < z.size) {
+          z.hp -= 1.2;
+        }
+      });
+    });
+  } else {
+    orbitSwords = [];
+  }
+
+  player.draw();
+
+  divineBeams.forEach((b, i) => {
+    b.life++;
+    ctx.fillStyle = "rgba(255,255,200,0.4)";
+    ctx.fillRect(b.x - 20, 0, 40, canvas.height);
+    zombies.forEach(z => {
+      if (Math.abs(z.x - b.x) < 40) {
+        z.hp -= 3;
+      }
+    });
+    if (b.life > 30) divineBeams.splice(i, 1);
+  });
+
+  bullets.forEach((b, i) => {
+    if (b.isMeteor) {
+      b.y += b.speed;
+      ctx.fillStyle = "#ffb347";
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
+      ctx.fill();
+      if (b.y >= b.targetY) {
+        zombies.forEach(z => {
+          if (Math.hypot(z.x - b.x, z.y - b.y) < 120) {
+            z.hp -= b.damage;
+          }
+        });
+        triggerShake(25, 200);
+        bullets.splice(i, 1);
+      }
+      return;
+    }
+
+    if (b.isTear) {
+      b.life++;
+
+      let color = "rgba(255,0,200,0.6)";
+      let width = 8;
+      let dmg = b.damage;
+
+      if (b.synergy === "sukuna") {
+        color = "rgba(255,40,40,0.85)";
+        width = 14;
+        dmg *= 3;
+        if (!hiddenAchievements.realityOverdrive) {
+          hiddenAchievements.realityOverdrive = true;
+          triggerSecretFlash("violet");
+          saveProgress();
+        }
+      }
+
+      if (b.synergy === "gojo") {
+        color = "rgba(0,180,255,0.85)";
+        width = 10;
+        if (!hiddenAchievements.realityOverdrive) {
+          hiddenAchievements.realityOverdrive = true;
+          triggerSecretFlash("violet");
+          saveProgress();
+        }
+      }
+
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.angle);
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(0, -300);
+      ctx.lineTo(0, 300);
+      ctx.stroke();
+
+      ctx.restore();
+
+      zombies.forEach(z => {
+        const d = Math.abs(Math.sin(b.angle) * (z.x - b.x) - Math.cos(b.angle) * (z.y - b.y));
+        if (d < width * 1.2) {
+          z.hp -= dmg;
+          if (b.synergy === "gojo") {
+            frozenZombies.add(z);
+          }
+        }
+      });
+
+      if (b.synergy === "gojo") {
+        ctx.globalAlpha = 0.1;
+        ctx.fillStyle = "rgba(0,150,255,0.4)";
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 200, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      if (b.life > b.maxLife) bullets.splice(i, 1);
+      return;
+    }
+
+    if (b.isBlackHole) {
+      b.life++;
+      ctx.fillStyle = "rgba(80,0,120,0.9)";
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
+      ctx.fill();
+
+      zombies.forEach((z, zi) => {
+        const dist = Math.hypot(z.x - b.x, z.y - b.y);
+        if (dist < 200) {
+          const ang = Math.atan2(b.y - z.y, b.x - z.x);
+          z.x += Math.cos(ang) * 1.5;
+          z.y += Math.sin(ang) * 1.5;
+          z.hp -= 0.4;
+          if (z.hp <= 0) {
+            blackHoleKills++;
+            if (blackHoleKills >= 10 && !hiddenAchievements.blackHoleMaster) {
+              hiddenAchievements.blackHoleMaster = true;
+              triggerSecretFlash("blue");
+              saveProgress();
+            }
+          }
+        }
+      });
+
+      if (b.life > 120) {
+        triggerShake(20, 200);
+        bullets.splice(i, 1);
+      }
+      return;
+    }
+
+    if (b.isThunder) {
+      ctx.strokeStyle = "rgba(0,200,255,0.8)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y);
+      ctx.lineTo(b.x - Math.cos(b.angle) * 20, b.y - Math.sin(b.angle) * 20);
+      ctx.stroke();
+    } else if (!b.isRail) {
+      b.update();
+      b.draw();
+    } else {
+      b.update();
+      ctx.strokeStyle = "rgba(200,200,255,0.8)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y);
+      ctx.lineTo(b.x - Math.cos(b.angle) * 40, b.y - Math.sin(b.angle) * 40);
+      ctx.stroke();
+    }
+
+    if (!b.isBlackHole && !b.isMeteor && !b.isTear) {
+      if (b.x < 0 || b.x > canvas.width || b.y < 0 || b.y > canvas.height) {
+        bullets.splice(i, 1);
+      }
+    }
+  });
+
+  zombies.forEach((z, zi) => {
+    z.update();
+    z.draw();
+
+    const dist = Math.hypot(player.x - z.x, player.y - z.y);
+    if (dist < player.size + z.size) {
+      triggerShake(20, 300);
+      gameOver();
+    }
+
+    bullets.forEach((b, bi) => {
+      if (b.isBlackHole || b.isMeteor || b.isTear) return;
+      const d = Math.hypot(b.x - z.x, b.y - z.y);
+      if (d < z.size) {
+        z.hp -= b.damage;
+        spawnDamageNumber(z.x, z.y - z.baseSize * 0.8, Math.floor(b.damage), b.damage > 20);
+
+        if (b.isThunder) {
+          let chains = 0;
+          zombies.forEach(other => {
+            if (other !== z && chains < 4) {
+              const dist2 = Math.hypot(other.x - z.x, other.y - z.y);
+              if (dist2 < 180) {
+                other.hp -= b.damage * 0.6;
+                chains++;
+              }
+            }
+          });
+        }
+
+        if (!b.piercing && !b.isRail) {
+          bullets.splice(bi, 1);
+        }
+
+        if (z.hp <= 0) {
+          if (z.variant === "exploder") {
+            triggerShake(14, 220);
+            for (let j = zombies.length - 1; j >= 0; j--) {
+              const other = zombies[j];
+              if (other === z) continue;
+              const dist3 = Math.hypot(other.x - z.x, other.y - z.y);
+              if (dist3 < 160) {
+                other.hp -= 8 + level * 0.8;
+                const ang = Math.atan2(other.y - z.y, other.x - z.x);
+                other.x += Math.cos(ang) * 25;
+                other.y += Math.sin(ang) * 25;
+              }
+            }
+          }
+
+          if (z.variant === "miniboss") {
+            minibossKills++;
+            if (minibossKills >= 5 && !hiddenAchievements.minibossSlayer) {
+              hiddenAchievements.minibossSlayer = true;
+              triggerSecretFlash("gold");
+              saveProgress();
+            }
+          }
+
+          let xpGain = 4;
+          if (z.variant === "tank") xpGain = 8;
+          if (z.variant === "fast") xpGain = 4;
+          if (z.variant === "miniboss" || z.isBoss) xpGain = 20;
+          if (z.variant === "meme") xpGain = 1000;
+
+          addXP(xpGain);
+
+          if (z.variant === "meme" && !hiddenAchievements.memeHunter) {
+            hiddenAchievements.memeHunter = true;
+            triggerSecretFlash("gold");
+            saveProgress();
+          }
+
+          zombies.splice(zi, 1);
+          score++;
+          killCount++;
+          document.getElementById("score").textContent = "Score: " + score;
+          triggerShake(z.isBoss ? 18 : 8, 200);
+        }
+      }
+    });
+  });
+
+  damageNumbers.forEach((dn, i) => {
+    dn.update();
+    dn.draw();
+    if (dn.isDead()) damageNumbers.splice(i, 1);
+  });
+
+  if (weaponTier === 14 && mouseDown && Math.random() < 0.4) {
+    const angle = Math.atan2(mouseY - player.y, mouseX - player.x);
+    bullets.push(new Bullet(player.x, player.y, angle, (6 + level * 1.2) * 0.4));
+  }
+
+  ctx.restore();
+  requestAnimationFrame(gameLoop);
+}
+
+// Start run
+document.getElementById("startBtn").onclick = () => {
+  player = new Player();
+  gameRunning = true;
+  zombies = [];
+  bullets = [];
+  damageNumbers = [];
+  slashes = [];
+  shrineBlocks = [];
+  shrineSlashes = [];
+  divineBeams = [];
+  orbitSwords = [];
+  frozenZombies.clear();
+  shrineActive = false;
+  gojoDomainActive = false;
+  score = 0;
+  killCount = 0;
+  blackHoleKills = 0;
+  minibossKills = 0;
+  glitchActive = false;
+  glitchStarted = false;
+  shrineKillCount = 0;
+  gojoEyesActive = false;
+  gojoHairActive = false;
+  sukunaMarksActive = false;
+  document.getElementById("score").textContent = "Score: 0";
+  spawnZombie();
+  gameLoop();
+  updateXPUI();
+  updateWeaponUI();
+  renderLoadoutCards();
+};
+
+// Init
+loadProgress();
+updateXPUI();
+updateWeaponUI();
+renderLoadoutCards();
+</script>
+
+</body>
+</html>
